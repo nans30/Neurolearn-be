@@ -23,6 +23,7 @@ from app.modules.documents.schemas import (
 from app.modules.ingestion.pipeline import run_document_ingestion
 from app.modules.ingestion.tasks import process_document_task
 from app.modules.ingestion.validators import validate_uploaded_file, validate_youtube_url
+from app.modules.knowledge.service import KnowledgeService
 from app.modules.users.models import User
 from app.modules.workspaces.models import Workspace
 from app.modules.workspaces.repository import WorkspaceRepository
@@ -460,6 +461,8 @@ class DocumentService:
         storage_key = doc.storage_key
         title = doc.title
         await self.repo.hard_delete(doc)
+        await self.db.flush()
+        await KnowledgeService(self.db).sync_context_counts(workspace.id, bump_version=True)
         await self.ws_repo.record_activity(
             workspace_id=workspace.id,
             actor_id=actor.id,

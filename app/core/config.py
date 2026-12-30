@@ -65,12 +65,19 @@ class Settings(BaseSettings):
     # AI Provider Abstraction
     AI_LLM_PROVIDER: str = "openai"
     AI_LLM_MODEL: str = "gpt-4o-mini"
-    AI_EMBEDDING_PROVIDER: str = "openai"
-    AI_EMBEDDING_MODEL: str = "text-embedding-3-small"
+    AI_EMBEDDING_PROVIDER: Literal["local_hash", "openai", "gemini"] = "local_hash"
+    AI_EMBEDDING_MODEL: str = "local-hash-1536"
     AI_EMBEDDING_DIMENSIONS: int = 1536
     AI_STT_PROVIDER: str = "openai"
     AI_TTS_PROVIDER: str = "openai"
     AI_OCR_PROVIDER: str = "local"
+    OPENAI_API_KEY: str | None = None
+    GEMINI_API_KEY: str | None = None
+    ANTHROPIC_API_KEY: str | None = None
+
+    # Knowledge Engine / RAG Chunking
+    RAG_CHUNK_SIZE: int = 900
+    RAG_CHUNK_OVERLAP: int = 150
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

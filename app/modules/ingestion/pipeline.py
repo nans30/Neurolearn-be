@@ -9,6 +9,7 @@ from app.core.database import get_session_factory
 from app.integrations.storage.factory import get_storage_provider
 from app.modules.documents.models import BackgroundJob, Document, DocumentVersion
 from app.modules.ingestion.parsers import extract_document_content
+from app.modules.knowledge.service import KnowledgeService
 from app.modules.workspaces.repository import WorkspaceRepository
 
 logger = logging.getLogger(__name__)
@@ -98,7 +99,7 @@ async def run_document_ingestion(
 
         sections_payload = [sec.to_dict() for sec in result.sections]
         if existing_version is None:
-            version = DocumentVersion(
+            active_version = DocumentVersion(
                 document_id=doc.id,
                 workspace_id=doc.workspace_id,
                 version_number=doc.current_version,
@@ -109,20 +110,35 @@ async def run_document_ingestion(
                 word_count=result.word_count,
                 char_count=result.char_count,
             )
-            session.add(version)
+            session.add(active_version)
         else:
             existing_version.extracted_text = result.full_text
             existing_version.extracted_sections = sections_payload
             existing_version.word_count = result.word_count
             existing_version.char_count = result.char_count
+            active_version = existing_version
+
+        await session.flush()
+
+        doc.progress_percent = 75
+        if job is not None:
+            job.progress_percent = 75
+        await session.commit()
+
+        chunks_created, concepts_extracted = await KnowledgeService(session).index_document_version(
+            document=doc,
+            version=active_version,
+        )
 
         doc.status = "completed"
         doc.progress_percent = 100
         doc.error_message = None
         doc.page_count = result.page_count
         doc.word_count = result.word_count
-        if result.metadata:
-            doc.doc_metadata = {**(doc.doc_metadata or {}), **result.metadata}
+        merged_meta = {**(doc.doc_metadata or {}), **result.metadata}
+        merged_meta["chunks_indexed"] = chunks_created
+        merged_meta["concepts_extracted"] = concepts_extracted
+        doc.doc_metadata = merged_meta
 
         if job is not None:
             job.status = "completed"
@@ -133,11 +149,16 @@ async def run_document_ingestion(
             workspace_id=doc.workspace_id,
             actor_id=doc.uploaded_by,
             action="document.processed",
-            summary=f"Processed document '{doc.title}' ({result.word_count} words).",
+            summary=(
+                f"Processed '{doc.title}' ({result.word_count} words, "
+                f"{chunks_created} chunks indexed)."
+            ),
             details={
                 "document_id": str(doc.id),
                 "word_count": result.word_count,
                 "page_count": result.page_count,
+                "chunks_indexed": chunks_created,
+                "concepts_extracted": concepts_extracted,
             },
         )
         await session.commit()
