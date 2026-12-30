@@ -1,0 +1,73 @@
+from functools import lru_cache
+from typing import Annotated, Literal
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Centralized application settings loaded from environment variables."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=True,
+        extra="ignore",
+    )
+
+    # Application
+    APP_NAME: str = "Neuro Learn AI API"
+    APP_VERSION: str = "0.1.0"
+    APP_ENV: Literal["development", "staging", "production", "test"] = "development"
+    DEBUG: bool = True
+    LOG_LEVEL: str = "INFO"
+    API_V1_PREFIX: str = "/api/v1"
+
+    # CORS
+    CORS_ORIGINS: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
+    )
+
+    # Database (PostgreSQL + pgvector)
+    DATABASE_URL: str = "postgresql+asyncpg://neurolearn:neurolearn@localhost:5432/neurolearn"
+    DATABASE_ECHO: bool = False
+    DATABASE_POOL_SIZE: int = 5
+    DATABASE_MAX_OVERFLOW: int = 10
+
+    # Redis & Celery
+    REDIS_URL: str = "redis://localhost:6379/0"
+    CELERY_BROKER_URL: str = "redis://localhost:6379/0"
+    CELERY_RESULT_BACKEND: str = "redis://localhost:6379/1"
+
+    # S3-Compatible Object Storage
+    S3_ENDPOINT_URL: str | None = None
+    S3_ACCESS_KEY_ID: str | None = None
+    S3_SECRET_ACCESS_KEY: str | None = None
+    S3_BUCKET_NAME: str = "neurolearn-documents"
+    S3_REGION: str = "auto"
+
+    # AI Provider Abstraction
+    AI_LLM_PROVIDER: str = "openai"
+    AI_LLM_MODEL: str = "gpt-4o-mini"
+    AI_EMBEDDING_PROVIDER: str = "openai"
+    AI_EMBEDDING_MODEL: str = "text-embedding-3-small"
+    AI_EMBEDDING_DIMENSIONS: int = 1536
+    AI_STT_PROVIDER: str = "openai"
+    AI_TTS_PROVIDER: str = "openai"
+    AI_OCR_PROVIDER: str = "local"
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, value: str | list[str]) -> list[str]:
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    @property
+    def is_production(self) -> bool:
+        return self.APP_ENV == "production"
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()
