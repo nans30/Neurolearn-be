@@ -26,6 +26,25 @@ class AppError(Exception):
         self.details = details
 
 
+class NotFoundError(AppError):
+    def __init__(self, message: str, *, code: str = "NOT_FOUND") -> None:
+        super().__init__(code=code, message=message, status_code=status.HTTP_404_NOT_FOUND)
+
+
+class ConflictError(AppError):
+    def __init__(self, message: str, *, code: str = "CONFLICT") -> None:
+        super().__init__(code=code, message=message, status_code=status.HTTP_409_CONFLICT)
+
+
+class ServiceUnavailableError(AppError):
+    def __init__(self, message: str, *, code: str = "SERVICE_UNAVAILABLE") -> None:
+        super().__init__(
+            code=code,
+            message=message,
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
+
 def _error_payload(code: str, message: str, details: Any | None = None) -> dict[str, Any]:
     return {
         "error": {

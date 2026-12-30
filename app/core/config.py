@@ -68,12 +68,19 @@ class Settings(BaseSettings):
     AI_EMBEDDING_PROVIDER: Literal["local_hash", "openai", "gemini"] = "local_hash"
     AI_EMBEDDING_MODEL: str = "local-hash-1536"
     AI_EMBEDDING_DIMENSIONS: int = 1536
-    AI_STT_PROVIDER: str = "openai"
-    AI_TTS_PROVIDER: str = "openai"
+    AI_STT_PROVIDER: Literal["local_browser", "openai"] = "local_browser"
+    AI_TTS_PROVIDER: Literal["local_browser", "openai"] = "local_browser"
     AI_OCR_PROVIDER: str = "local"
     OPENAI_API_KEY: str | None = None
     GEMINI_API_KEY: str | None = None
     ANTHROPIC_API_KEY: str | None = None
+
+    # Coding Lab Isolated Sandbox
+    SANDBOX_PROVIDER: Literal["subprocess_isolated", "docker"] = "subprocess_isolated"
+    SANDBOX_TIMEOUT_SECONDS: float = 3.0
+    SANDBOX_MAX_OUTPUT_BYTES: int = 16384
+    SANDBOX_TEMP_DIR: str = "D:/Neuro-Learn/.cache/sandbox"
+    SANDBOX_DOCKER_IMAGE: str = "python:3.12-alpine"
 
     # Knowledge Engine / RAG Chunking
     RAG_CHUNK_SIZE: int = 900

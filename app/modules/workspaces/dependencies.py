@@ -22,6 +22,29 @@ class WorkspaceContext:
     user: User
 
 
+async def verify_workspace_membership(
+    *,
+    db: AsyncSession,
+    workspace_id: uuid.UUID,
+    user: User,
+    allowed_roles: tuple[WorkspaceRole, ...] = ("owner", "editor", "viewer"),
+) -> WorkspaceContext:
+    """Verify workspace membership and role for resource-scoped endpoints."""
+    result = await WorkspaceRepository(db).get_workspace_and_membership(
+        workspace_id=workspace_id,
+        user_id=user.id,
+    )
+    if result is None:
+        raise AppError(
+            code="WORKSPACE_NOT_FOUND",
+            message="Workspace not found.",
+            status_code=status.HTTP_404_NOT_FOUND,
+        )
+    workspace, membership = result
+    assert_workspace_role(membership, allowed_roles)
+    return WorkspaceContext(workspace=workspace, membership=membership, user=user)
+
+
 def require_workspace_access(
     *allowed_roles: WorkspaceRole,
 ) -> Callable[..., WorkspaceContext]:
@@ -37,18 +60,11 @@ def require_workspace_access(
         current_user: User = Depends(get_current_user),
         db: AsyncSession = Depends(get_db),
     ) -> WorkspaceContext:
-        result = await WorkspaceRepository(db).get_workspace_and_membership(
+        return await verify_workspace_membership(
+            db=db,
             workspace_id=workspace_id,
-            user_id=current_user.id,
+            user=current_user,
+            allowed_roles=roles,
         )
-        if result is None:
-            raise AppError(
-                code="WORKSPACE_NOT_FOUND",
-                message="Workspace not found.",
-                status_code=status.HTTP_404_NOT_FOUND,
-            )
-        workspace, membership = result
-        assert_workspace_role(membership, roles)
-        return WorkspaceContext(workspace=workspace, membership=membership, user=current_user)
 
     return _dependency
