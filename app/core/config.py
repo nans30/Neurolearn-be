@@ -48,12 +48,19 @@ class Settings(BaseSettings):
     CELERY_BROKER_URL: str = "redis://localhost:6379/0"
     CELERY_RESULT_BACKEND: str = "redis://localhost:6379/1"
 
-    # S3-Compatible Object Storage
+    # Object Storage (local filesystem or S3-compatible)
+    STORAGE_PROVIDER: Literal["local", "s3"] = "local"
+    LOCAL_STORAGE_PATH: str = "D:/Neuro-Learn/.storage"
     S3_ENDPOINT_URL: str | None = None
     S3_ACCESS_KEY_ID: str | None = None
     S3_SECRET_ACCESS_KEY: str | None = None
     S3_BUCKET_NAME: str = "neurolearn-documents"
     S3_REGION: str = "auto"
+
+    # Document Ingestion & Background Execution
+    MAX_UPLOAD_SIZE_MB: int = 25
+    INGESTION_EXECUTION_MODE: Literal["celery", "background"] = "celery"
+    CELERY_TASK_ALWAYS_EAGER: bool = False
 
     # AI Provider Abstraction
     AI_LLM_PROVIDER: str = "openai"

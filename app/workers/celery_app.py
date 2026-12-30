@@ -8,6 +8,7 @@ celery_app = Celery(
     "neurolearn",
     broker=settings.CELERY_BROKER_URL,
     backend=settings.CELERY_RESULT_BACKEND,
+    include=["app.modules.ingestion.tasks"],
 )
 
 celery_app.conf.update(
@@ -21,4 +22,5 @@ celery_app.conf.update(
     worker_prefetch_multiplier=1,
     task_soft_time_limit=300,
     task_time_limit=600,
+    task_always_eager=settings.CELERY_TASK_ALWAYS_EAGER,
 )
