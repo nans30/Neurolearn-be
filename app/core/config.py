@@ -63,8 +63,8 @@ class Settings(BaseSettings):
     CELERY_TASK_ALWAYS_EAGER: bool = False
 
     # AI Provider Abstraction
-    AI_LLM_PROVIDER: str = "openai"
-    AI_LLM_MODEL: str = "gpt-4o-mini"
+    AI_LLM_PROVIDER: Literal["local_grounded", "openai", "gemini", "anthropic"] = "local_grounded"
+    AI_LLM_MODEL: str = "local-grounded-v1"
     AI_EMBEDDING_PROVIDER: Literal["local_hash", "openai", "gemini"] = "local_hash"
     AI_EMBEDDING_MODEL: str = "local-hash-1536"
     AI_EMBEDDING_DIMENSIONS: int = 1536

@@ -6,7 +6,9 @@ from app.core.config import get_settings
 from app.core.database import Base
 from app.modules.auth import models as _auth_models  # noqa: F401
 from app.modules.documents import models as _document_models  # noqa: F401
+from app.modules.generation import models as _generation_models  # noqa: F401
 from app.modules.knowledge import models as _knowledge_models  # noqa: F401
+from app.modules.tutor import models as _tutor_models  # noqa: F401
 from app.modules.users import models as _user_models  # noqa: F401
 from app.modules.workspaces import models as _workspace_models  # noqa: F401
 from sqlalchemy import pool
