@@ -11,9 +11,7 @@ from app.core.database import Base, SoftDeleteMixin, TimestampMixin, UUIDPrimary
 
 class Workspace(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     __tablename__ = "workspaces"
-    __table_args__ = (
-        UniqueConstraint("owner_id", "slug", name="uq_workspaces_owner_slug"),
-    )
+    __table_args__ = (UniqueConstraint("owner_id", "slug", name="uq_workspaces_owner_slug"),)
 
     owner_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),

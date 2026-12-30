@@ -84,7 +84,7 @@ class GroundedExtractiveLLMProvider(LLMProvider):
         if mode == "socratic":
             lines.append(
                 "**Check your understanding:** How would you explain the connection between "
-                f"these points in your own words to answer \"{question}\"?"
+                f'these points in your own words to answer "{question}"?'
             )
         else:
             lines.append(

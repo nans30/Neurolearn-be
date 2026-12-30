@@ -103,7 +103,7 @@ def _build_local_material(
             options = [concept.name, *distractors]
             prompt_text = (
                 f"Which concept matches this description from your sources: "
-                f"\"{(concept.definition or concept.name)[:180]}\"?"
+                f'"{(concept.definition or concept.name)[:180]}"?'
             )
             questions.append(
                 {
@@ -249,9 +249,7 @@ class GenerationService:
 
         default_label = MATERIAL_LABELS.get(payload.material_type, "Learning Material")
         focus_suffix = f" — {payload.focus_topic.strip()}" if payload.focus_topic else ""
-        raw_title = (
-            payload.title.strip() if payload.title else f"{default_label}{focus_suffix}"
-        )
+        raw_title = payload.title.strip() if payload.title else f"{default_label}{focus_suffix}"
         material_title = raw_title[:255]
 
         prompt_tokens = 0

@@ -4,8 +4,11 @@ from logging.config import fileConfig
 from alembic import context
 from app.core.config import get_settings
 from app.core.database import Base
+from app.modules.adaptive import models as _adaptive_models  # noqa: F401
+from app.modules.assessments import models as _assessment_models  # noqa: F401
 from app.modules.auth import models as _auth_models  # noqa: F401
 from app.modules.documents import models as _document_models  # noqa: F401
+from app.modules.flashcards import models as _flashcard_models  # noqa: F401
 from app.modules.generation import models as _generation_models  # noqa: F401
 from app.modules.knowledge import models as _knowledge_models  # noqa: F401
 from app.modules.tutor import models as _tutor_models  # noqa: F401
