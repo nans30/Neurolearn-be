@@ -2,12 +2,14 @@ import asyncio
 from logging.config import fileConfig
 
 from alembic import context
+from app.core.config import get_settings
+from app.core.database import Base
+from app.modules.auth import models as _auth_models  # noqa: F401
+from app.modules.users import models as _user_models  # noqa: F401
+from app.modules.workspaces import models as _workspace_models  # noqa: F401
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
-
-from app.core.config import get_settings
-from app.core.database import Base
 
 config = context.config
 

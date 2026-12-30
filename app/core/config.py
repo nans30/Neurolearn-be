@@ -28,6 +28,15 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
     )
 
+    # Authentication & Security
+    JWT_SECRET_KEY: str = "dev-only-change-me-to-a-32-plus-byte-random-secret"
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 14
+    PASSWORD_RESET_TOKEN_EXPIRE_MINUTES: int = 30
+    AUTH_RATE_LIMIT_REQUESTS: int = 20
+    AUTH_RATE_LIMIT_WINDOW_SECONDS: int = 60
+
     # Database (PostgreSQL + pgvector)
     DATABASE_URL: str = "postgresql+asyncpg://neurolearn:neurolearn@localhost:5432/neurolearn"
     DATABASE_ECHO: bool = False
